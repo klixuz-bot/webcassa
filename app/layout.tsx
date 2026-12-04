@@ -1,4 +1,3 @@
-import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 import { Toaster } from '@/components/ui/sonner'
@@ -44,7 +43,6 @@ export default function RootLayout({
           </PosProvider>
         </TooltipProvider>
         <Toaster richColors position="top-right" closeButton />
-        {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
   )

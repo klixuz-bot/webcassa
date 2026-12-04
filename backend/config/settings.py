@@ -11,7 +11,14 @@ def _env_list(name, default=""):
 # Учебный проект: ключ и DEBUG только для локального запуска.
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-key-change-me")
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", *_env_list("DJANGO_ALLOWED_HOSTS")]
+# Local LAN preview: set LAN_HOST if your laptop's Wi-Fi IP changes.
+LAN_HOST = os.environ.get("LAN_HOST", "10.10.50.169")
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    LAN_HOST,
+    *_env_list("DJANGO_ALLOWED_HOSTS"),
+]
 
 # Фронтенд Smart Fair POS (Next.js) проксирует /api/* на Django.
 # Его адрес нужно добавить в доверенные источники для проверки CSRF,
@@ -19,6 +26,7 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1", *_env_list("DJANGO_ALLOWED_HOSTS")]
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
+    f"http://{LAN_HOST}:3000",
     *_env_list("DJANGO_CSRF_TRUSTED_ORIGINS"),
 ]
 

@@ -40,7 +40,7 @@ export function SettingsView({ backendUrl }: { backendUrl: string }) {
           <dd className="tabular-nums">{state?.products.length ?? '—'}</dd>
         </dl>
         <p className="border-t px-5 py-3 text-xs text-muted-foreground">
-          Set the <code className="font-mono">DJANGO_API_URL</code> environment variable to point at a different backend.
+          Next.js forwards <code className="font-mono">/api/*</code> requests to the Django backend running on this laptop. The browser uses the same-origin API address.
         </p>
       </Panel>
 
