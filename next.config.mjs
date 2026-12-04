@@ -11,10 +11,7 @@ const nextConfig = {
     unoptimized: true,
   },
   async rewrites() {
-    return [
-      { source: '/api/:path*', destination: `${DJANGO_API_URL}/api/:path*` },
-      { source: '/csrf-init', destination: `${DJANGO_API_URL}/` },
-    ]
+    return [{ source: '/api/:path*', destination: `${DJANGO_API_URL}/api/:path*` }]
   },
   async headers() {
     return [

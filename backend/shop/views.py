@@ -1,16 +1,16 @@
 import json
 
 from django.http import JsonResponse
-from django.shortcuts import render
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
 from . import services
 
 
+@require_GET
 @ensure_csrf_cookie
-def index(request):
-    return render(request, "shop/index.html")
+def api_csrf(request):
+    return JsonResponse({"ok": True})
 
 
 @require_GET

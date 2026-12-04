@@ -115,7 +115,7 @@ class KassaHttp(KassaBase):
         return self.client.post(url, data=data, content_type="application/json")
 
     def test_7_price_and_total_cannot_be_forged(self):
-        self.client.get("/")
+        self.client.get("/api/csrf")
         pid = self.p["Значок"].id
         # Лишние поля с «ценой» и «итогом» игнорируются: итог считает сервер.
         r = self.post("/api/confirm", {
@@ -136,13 +136,16 @@ class KassaHttp(KassaBase):
         r = self.client.post("/api/confirm", data="не json", content_type="application/json")
         self.assertEqual(r.status_code, 400)
 
-    def test_pages_and_state(self):
-        self.assertEqual(self.client.get("/").status_code, 200)
+    def test_csrf_and_state(self):
+        r = self.client.get("/api/csrf")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("csrftoken", r.cookies)
+        self.assertEqual(self.client.get("/").status_code, 404)
         data = self.client.get("/api/state").json()
         self.assertEqual([p["stock"] for p in data["products"]], [5, 3, 4])
 
     def test_http_sale_and_undo(self):
-        self.client.get("/")
+        self.client.get("/api/csrf")
         r = self.post("/api/confirm", {"items": self.items(card=2, pin=1)})
         self.assertEqual(r.json()["state"]["revenue"], 1100)
         r = self.post("/api/undo", {})

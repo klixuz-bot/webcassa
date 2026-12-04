@@ -64,12 +64,11 @@ function readCookie(name: string) {
   return match ? decodeURIComponent(match.split('=')[1]) : null
 }
 
-// Django issues the csrftoken cookie from its index view (@ensure_csrf_cookie);
-// /csrf-init is proxied to that view so the cookie lands on this origin.
+// /api/csrf is proxied to Django, so the csrftoken cookie it sets lands on this origin.
 async function getCsrfToken() {
   let token = readCookie('csrftoken')
   if (!token) {
-    await fetch('/csrf-init', { credentials: 'same-origin', cache: 'no-store' })
+    await fetch('/api/csrf', { credentials: 'same-origin', cache: 'no-store' })
     token = readCookie('csrftoken')
   }
   if (!token) {
