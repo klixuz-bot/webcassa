@@ -1,3 +1,4 @@
+from django.core.validators import FileExtensionValidator
 from django.db import models
 
 
@@ -6,12 +7,23 @@ class Product(models.Model):
     price = models.PositiveIntegerField("Цена, тг")
     start_stock = models.PositiveIntegerField("В начале смены")
     stock = models.PositiveIntegerField("Сейчас на столе")
+    image = models.ImageField(
+        "Фото", upload_to="products/", blank=True, null=True,
+        validators=[FileExtensionValidator(["jpg", "jpeg", "png", "webp"])],
+        help_text="JPG, PNG or WEBP; maximum 5 MB.",
+    )
 
     class Meta:
         ordering = ["id"]
 
     def __str__(self):
         return self.name
+
+    def clean(self):
+        super().clean()
+        if self.image and self.image.size > 5 * 1024 * 1024:
+            from django.core.exceptions import ValidationError
+            raise ValidationError({"image": "Image must be 5 MB or smaller."})
 
 
 class Sale(models.Model):

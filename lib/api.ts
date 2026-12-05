@@ -3,12 +3,14 @@ export type Product = {
   name: string
   price: number
   stock: number
+  image: string | null
 }
 
 export type SaleLine = {
   name: string
   qty: number
   sum: number
+  image: string | null
 }
 
 export type Sale = {

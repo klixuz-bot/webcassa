@@ -36,7 +36,7 @@ def _sale_dict(sale, number):
         "total": sale.total,
         "cancelled": sale.cancelled,
         "lines": [
-            {"name": i.product.name, "qty": i.qty, "sum": i.sum} for i in sale.items.all()
+            {"name": i.product.name, "qty": i.qty, "sum": i.sum, "image": i.product.image.url if i.product.image else None} for i in sale.items.all()
         ],
     }
 
@@ -44,7 +44,7 @@ def _sale_dict(sale, number):
 def get_state():
     ensure_products()
     products = [
-        {"id": p.id, "name": p.name, "price": p.price, "stock": p.stock}
+        {"id": p.id, "name": p.name, "price": p.price, "stock": p.stock, "image": p.image.url if p.image else None}
         for p in Product.objects.all()
     ]
     sales = list(Sale.objects.prefetch_related("items__product").order_by("id"))

@@ -14,6 +14,7 @@ import type { Sale } from '@/lib/api'
 import { formatKZT } from '@/lib/pos'
 import { cn } from '@/lib/utils'
 import { useI18n } from '@/lib/i18n'
+import { ProductImage } from './product-image'
 
 export function ReceiptDialog({ sale, onClose }: { sale: Sale | null; onClose: () => void }) {
   const { t } = useI18n()
@@ -41,6 +42,7 @@ export function ReceiptDialog({ sale, onClose }: { sale: Sale | null; onClose: (
               <ul className="flex flex-col gap-3">
                 {sale.lines.map((line) => (
                   <li key={line.name} className="flex items-start justify-between gap-4 text-sm">
+                    <ProductImage src={line.image} alt={line.name} className="size-10 shrink-0 rounded-md" />
                     <div className="flex flex-col">
                       <span className="font-medium">{line.name}</span>
                       <span className="text-muted-foreground tabular-nums">
