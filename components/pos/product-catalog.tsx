@@ -1,6 +1,8 @@
 'use client'
 
-import { Minus, Plus } from 'lucide-react'
+import { Camera, Minus, Plus, Trash2 } from 'lucide-react'
+import { useRef } from 'react'
+import { Button } from '@/components/ui/button'
 import type { Product } from '@/lib/api'
 import { formatKZT, productIcon } from '@/lib/pos'
 import { cn } from '@/lib/utils'
@@ -10,7 +12,8 @@ import { useI18n } from '@/lib/i18n'
 import { ProductImage } from './product-image'
 
 function ProductCard({ product, hotkey }: { product: Product; hotkey?: number }) {
-  const { cart, increment, decrement, activeProductId, setActiveProductId, shortage } = usePos()
+  const { cart, increment, decrement, activeProductId, setActiveProductId, shortage, updateProductImage } = usePos()
+  const inputRef = useRef<HTMLInputElement>(null)
   const qty = cart[product.id] ?? 0
   const out = product.stock <= 0
   const atLimit = qty >= product.stock
@@ -28,15 +31,23 @@ function ProductCard({ product, hotkey }: { product: Product; hotkey?: number })
         out && 'bg-muted/60',
       )}
     >
-      <button
-        type="button"
-        onClick={() => increment(product.id)}
-        disabled={out || atLimit}
+      <div
+        role="button"
+        tabIndex={out || atLimit ? -1 : 0}
+        onClick={() => { if (!out && !atLimit) increment(product.id) }}
+        onKeyDown={(e) => { if (!out && !atLimit && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); increment(product.id) } }}
         aria-label={`Add one ${product.name}, ${formatKZT(product.price)}`}
-        className="flex flex-1 flex-col gap-4 p-4 text-left outline-none transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+        className="flex flex-1 flex-col gap-4 p-4 text-left outline-none transition-colors hover:bg-muted/50 focus-visible:bg-muted/50"
       >
         <div className="flex items-start justify-between">
-          <ProductImage src={product.image} alt={product.name} className="size-16 rounded-lg" />
+          <div className="relative">
+            <button type="button" onClick={(e) => { e.stopPropagation(); inputRef.current?.click() }} className="group relative block size-16 overflow-hidden rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={product.image ? `Replace photo for ${product.name}` : `Add product photo for ${product.name}`} title="Add product photo">
+              <ProductImage src={product.image} alt={product.name} className="size-16 rounded-lg transition group-hover:brightness-75" />
+              <span className="absolute inset-0 flex items-center justify-center bg-foreground/0 text-transparent transition group-hover:bg-foreground/35 group-hover:text-background"><Camera className="size-5" /></span>
+            </button>
+            <input ref={inputRef} className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" onChange={async (e) => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; if (file.size > 5 * 1024 * 1024) { window.alert('Image must be 5 MB or smaller.'); return } await updateProductImage(product.id, file) }} />
+            {product.image && <Button type="button" variant="destructive" size="icon-sm" className="absolute -right-2 -top-2 size-6 rounded-full" aria-label={`Remove photo for ${product.name}`} onClick={(e) => { e.stopPropagation(); if (window.confirm(`Remove the photo for ${product.name}?`)) void updateProductImage(product.id) }}><Trash2 className="size-3" /></Button>}
+          </div>
           {hotkey !== undefined && hotkey <= 9 && <Kbd>{hotkey}</Kbd>}
         </div>
         <div className="flex flex-col gap-1">
@@ -44,7 +55,7 @@ function ProductCard({ product, hotkey }: { product: Product; hotkey?: number })
           <span className="text-xl font-semibold tracking-tight tabular-nums">{formatKZT(product.price)}</span>
         </div>
         <StockBadge stock={product.stock} />
-      </button>
+      </div>
 
       <div className="flex items-center gap-2 border-t bg-muted/40 p-2">
         <button

@@ -97,3 +97,12 @@ export async function postAction(path: ActionPath, body?: unknown): Promise<Acti
   }
   return res.json()
 }
+
+export async function postProductImage(productId: number, image?: File): Promise<ActionResult> {
+  const token = await getCsrfToken()
+  const form = new FormData()
+  if (image) form.append('image', image)
+  const path = image ? `/api/products/${productId}/image` : `/api/products/${productId}/image/remove`
+  const res = await fetch(path, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRFToken': token }, body: form })
+  return res.json()
+}

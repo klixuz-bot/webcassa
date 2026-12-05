@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import {
   fetchState,
   postAction,
+  postProductImage,
   STATE_KEY,
   type ActionPath,
   type ActionResult,
@@ -44,6 +45,7 @@ type PosContextValue = {
   resetShift: () => Promise<boolean>
   openReceipt: Sale | null
   setOpenReceipt: (sale: Sale | null) => void
+  updateProductImage: (id: number, image?: File) => Promise<boolean>
 }
 
 const PosContext = createContext<PosContextValue | null>(null)
@@ -197,6 +199,19 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
     return false
   }, [run])
 
+  const updateProductImage = useCallback(async (id: number, image?: File) => {
+    try {
+      const result = await postProductImage(id, image)
+      if (result.state) await mutate(result.state, { revalidate: false })
+      if (!result.ok) throw new Error(result.message ?? 'Image update failed.')
+      toast.success(image ? 'Product photo saved' : 'Product photo removed')
+      return true
+    } catch (err) {
+      toast.error('Could not update product photo', { description: err instanceof Error ? err.message : undefined })
+      return false
+    }
+  }, [mutate])
+
   const value: PosContextValue = {
     state: data,
     error,
@@ -221,6 +236,7 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
     resetShift,
     openReceipt,
     setOpenReceipt,
+    updateProductImage,
   }
 
   return <PosContext.Provider value={value}>{children}</PosContext.Provider>
