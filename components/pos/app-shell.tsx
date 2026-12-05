@@ -11,6 +11,7 @@ import {
   Settings,
   ShoppingCart,
   Store,
+  Presentation,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
@@ -24,6 +25,7 @@ const NAV = [
   { href: '/sale', label: 'New Sale', icon: ShoppingCart },
   { href: '/history', label: 'Sales History', icon: ReceiptText },
   { href: '/stats', label: 'Shift Statistics', icon: ChartColumn },
+  { href: '/public', label: 'Public Dashboard', icon: Presentation },
   { href: '/settings', label: 'Settings', icon: Settings },
 ]
 

@@ -43,7 +43,7 @@ export type ActionResult =
       state?: ShopState
     }
 
-export type ActionPath = 'confirm' | 'undo' | 'reset'
+export type ActionPath = 'confirm' | 'undo' | 'cancel' | 'reset'
 
 export const STATE_KEY = '/api/state'
 

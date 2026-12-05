@@ -91,6 +91,18 @@ class KassaScenarios(KassaBase):
         self.assertEqual(self.stock(), [5, 3, 4])
         self.assertFalse(services.cancel_last()["ok"])
 
+    def test_selective_cancel_keeps_newer_sales(self):
+        services.confirm_sale(self.items(card=1))
+        services.confirm_sale(self.items(pin=1))
+        services.confirm_sale(self.items(mark=1))
+        self.assertTrue(services.cancel_sale(1)["ok"])
+        self.assertEqual(self.stock(), [5, 2, 3])
+        state = services.get_state()
+        self.assertEqual(state["revenue"], 650)
+        self.assertTrue(state["sales"][0]["cancelled"])
+        self.assertFalse(state["sales"][1]["cancelled"])
+        self.assertFalse(services.cancel_sale(1)["ok"])
+
     def test_cancel_without_sales(self):
         self.assertFalse(services.cancel_last()["ok"])
 

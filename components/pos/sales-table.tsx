@@ -1,6 +1,7 @@
 'use client'
 
-import { ReceiptText } from 'lucide-react'
+import { ReceiptText, XCircle } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { Sale } from '@/lib/api'
 import { formatKZT, itemCount } from '@/lib/pos'
@@ -22,7 +23,7 @@ export function SaleStatus({ cancelled }: { cancelled: boolean }) {
 }
 
 export function SalesTable({ sales, emptyHint }: { sales: Sale[]; emptyHint?: string }) {
-  const { setOpenReceipt } = usePos()
+  const { setOpenReceipt, cancelSale, pending } = usePos()
 
   if (sales.length === 0) {
     return (
@@ -46,6 +47,7 @@ export function SalesTable({ sales, emptyHint }: { sales: Sale[]; emptyHint?: st
           <TableHead className="text-right">Items</TableHead>
           <TableHead className="text-right">Total</TableHead>
           <TableHead className="pr-5 text-right">Status</TableHead>
+          <TableHead className="pr-5 text-right"><span className="sr-only">Actions</span></TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -76,6 +78,22 @@ export function SalesTable({ sales, emptyHint }: { sales: Sale[]; emptyHint?: st
             </TableCell>
             <TableCell className="pr-5 text-right">
               <SaleStatus cancelled={sale.cancelled} />
+            </TableCell>
+            <TableCell className="pr-5 text-right">
+              {!sale.cancelled && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={pending !== null}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    if (window.confirm(`Cancel receipt #${sale.n}? Stock will be restored and ${formatKZT(sale.total)} refunded.`)) void cancelSale(sale)
+                  }}
+                  className="text-destructive hover:text-destructive"
+                >
+                  <XCircle aria-hidden /> Cancel
+                </Button>
+              )}
             </TableCell>
           </TableRow>
         ))}

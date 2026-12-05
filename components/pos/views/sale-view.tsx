@@ -4,6 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { CheckoutPanel, MobileCheckoutBar } from '../checkout-panel'
 import { KeyboardShortcuts } from '../keyboard-shortcuts'
 import { ProductCatalog } from '../product-catalog'
+import { ShoppingAssistant } from '../shopping-assistant'
 import { Page, StateGate } from '../shared'
 
 export function SaleView() {
@@ -31,6 +32,7 @@ export function SaleView() {
                 <span className="text-sm text-muted-foreground">{state.products.length} available</span>
               </div>
               <ProductCatalog products={state.products} />
+              <ShoppingAssistant />
             </section>
             <CheckoutPanel />
             <KeyboardShortcuts />

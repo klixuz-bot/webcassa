@@ -38,5 +38,14 @@ def api_undo(request):
 
 
 @require_POST
+def api_cancel(request):
+    try:
+        data = json.loads(request.body or b"{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"ok": False, "reason": "invalid"}, status=400)
+    return _with_state(services.cancel_sale(data.get("n")))
+
+
+@require_POST
 def api_reset(request):
     return _with_state(services.reset_shift())

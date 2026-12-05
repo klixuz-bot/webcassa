@@ -40,6 +40,7 @@ type PosContextValue = {
   pending: Pending
   completeSale: () => Promise<void>
   undoLast: () => Promise<void>
+  cancelSale: (sale: Sale) => Promise<boolean>
   resetShift: () => Promise<boolean>
   openReceipt: Sale | null
   setOpenReceipt: (sale: Sale | null) => void
@@ -173,6 +174,18 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
     }
   }, [data?.last, run])
 
+  const cancelSale = useCallback(async (sale: Sale) => {
+    const result = await run('cancel', { n: sale.n })
+    if (result?.ok) {
+      toast.success(`Receipt #${sale.n} cancelled`, {
+        description: `${formatKZT(sale.total)} removed from revenue · stock restored`,
+      })
+      return true
+    }
+    if (result && !result.ok) toast.error(result.message ?? 'This receipt cannot be cancelled.')
+    return false
+  }, [run])
+
   const resetShift = useCallback(async () => {
     const result = await run('reset')
     if (result?.ok) {
@@ -204,6 +217,7 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
     pending,
     completeSale,
     undoLast,
+    cancelSale,
     resetShift,
     openReceipt,
     setOpenReceipt,

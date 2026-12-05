@@ -17,6 +17,8 @@ MESSAGES = {
     "empty": "Корзина пуста. Выберите хотя бы один товар.",
     "invalid": "Некорректный заказ: количество должно быть целым числом от 0.",
     "nothing": "Нет чека, который можно отменить.",
+    "not_found": "Чек не найден.",
+    "already_cancelled": "Этот чек уже отменён.",
 }
 
 
@@ -128,6 +130,29 @@ def cancel_last():
             Product.objects.filter(pk=item.product_id).update(stock=F("stock") + item.qty)
         last.cancelled = True
         last.save(update_fields=["cancelled"])
+    return {"ok": True}
+
+
+def cancel_sale(number):
+    """Cancels any active receipt once, restoring its stock atomically."""
+    try:
+        number = int(number)
+    except (TypeError, ValueError):
+        return _fail("invalid")
+    if number < 1:
+        return _fail("invalid")
+
+    with transaction.atomic():
+        # Receipt numbers are stable one-based positions exposed by get_state.
+        sale = Sale.objects.select_for_update().order_by("id")[number - 1:number].first()
+        if sale is None:
+            return _fail("not_found")
+        if sale.cancelled:
+            return _fail("already_cancelled")
+        for item in sale.items.select_related("product"):
+            Product.objects.filter(pk=item.product_id).update(stock=F("stock") + item.qty)
+        sale.cancelled = True
+        sale.save(update_fields=["cancelled"])
     return {"ok": True}
 
 
