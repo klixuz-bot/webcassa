@@ -5,6 +5,8 @@ import { Bot, Send, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatKZT } from '@/lib/pos'
 import { usePos } from './pos-provider'
+import { useI18n } from '@/lib/i18n'
+import { ProductImage } from './product-image'
 
 const PROMPTS = ['What can I buy for 1000 tenge?', 'Recommend a gift', 'What is popular?']
 
@@ -15,6 +17,7 @@ function budgetFrom(text: string) {
 
 export function ShoppingAssistant() {
   const { state, increment } = usePos()
+  const { t } = useI18n()
   const [question, setQuestion] = useState('')
   const [asked, setAsked] = useState('')
   const products = state?.products ?? []
@@ -44,7 +47,7 @@ export function ShoppingAssistant() {
       <div className="flex items-start gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Bot className="size-5" /></span>
         <div>
-          <h2 id="assistant-heading" className="font-semibold">Shopping assistant</h2>
+          <h2 id="assistant-heading" className="font-semibold">{t('shoppingAssistant')}</h2>
           <p className="text-sm text-muted-foreground">Friendly ideas from today’s live catalogue</p>
         </div>
       </div>
@@ -55,9 +58,10 @@ export function ShoppingAssistant() {
       {picks.length > 0 && asked && (
         <ul className="mt-4 grid gap-2 sm:grid-cols-3">
           {picks.map((p) => <li key={p.id} className="rounded-lg border p-3">
+            <ProductImage src={p.image} alt={p.name} className="mb-3 h-24 w-full rounded-md" />
             <p className="font-medium">{p.name}</p>
             <p className="mt-1 text-sm text-muted-foreground">{formatKZT(p.price)} · {p.stock} left</p>
-            <Button className="mt-3 w-full" size="sm" onClick={() => increment(p.id)}>Add to cart</Button>
+            <Button className="mt-3 w-full" size="sm" onClick={() => increment(p.id)}>{t('addToCart')}</Button>
           </li>)}
         </ul>
       )}

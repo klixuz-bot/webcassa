@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { ThemeProvider } from 'next-themes'
+import { I18nProvider } from '@/lib/i18n'
 import { AppShell } from '@/components/pos/app-shell'
 import { PosProvider } from '@/components/pos/pos-provider'
 import './globals.css'
@@ -32,13 +34,11 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className="bg-background">
+    <html lang="ru" className="bg-background" suppressHydrationWarning>
       <body className="font-sans antialiased">
-        <TooltipProvider>
-          <PosProvider>
-            <AppShell>{children}</AppShell>
-          </PosProvider>
-        </TooltipProvider>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+          <I18nProvider><TooltipProvider><PosProvider><AppShell>{children}</AppShell></PosProvider></TooltipProvider></I18nProvider>
+        </ThemeProvider>
         <Toaster richColors position="top-right" closeButton />
       </body>
     </html>

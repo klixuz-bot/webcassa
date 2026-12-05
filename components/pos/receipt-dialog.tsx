@@ -13,8 +13,10 @@ import {
 import type { Sale } from '@/lib/api'
 import { formatKZT } from '@/lib/pos'
 import { cn } from '@/lib/utils'
+import { useI18n } from '@/lib/i18n'
 
 export function ReceiptDialog({ sale, onClose }: { sale: Sale | null; onClose: () => void }) {
+  const { t } = useI18n()
   return (
     <Dialog open={!!sale} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
@@ -29,9 +31,9 @@ export function ReceiptDialog({ sale, onClose }: { sale: Sale | null; onClose: (
               >
                 {sale.cancelled ? <CircleX className="size-6" aria-hidden /> : <CircleCheck className="size-6" aria-hidden />}
               </div>
-              <DialogTitle className="text-lg">Receipt #{sale.n}</DialogTitle>
+              <DialogTitle className="text-lg">{t('receipt')} #{sale.n}</DialogTitle>
               <DialogDescription>
-                {sale.cancelled ? 'Cancelled' : 'Completed'} at {sale.time}
+                {sale.cancelled ? t('cancelled') : t('completed')} · {sale.time}
               </DialogDescription>
             </DialogHeader>
 
@@ -50,7 +52,7 @@ export function ReceiptDialog({ sale, onClose }: { sale: Sale | null; onClose: (
                 ))}
               </ul>
               <div className="mt-4 flex items-baseline justify-between border-t border-dashed pt-4">
-                <span className="text-sm text-muted-foreground">Total</span>
+                <span className="text-sm text-muted-foreground">{t('total')}</span>
                 <span className={cn('text-2xl font-semibold tabular-nums', sale.cancelled && 'line-through text-muted-foreground')}>
                   {formatKZT(sale.total)}
                 </span>

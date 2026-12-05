@@ -12,22 +12,26 @@ import {
   ShoppingCart,
   Store,
   Presentation,
+  Moon,
+  Sun,
 } from 'lucide-react'
+import { useTheme } from 'next-themes'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
 import { formatKZT } from '@/lib/pos'
 import { usePos } from './pos-provider'
 import { ReceiptDialog } from './receipt-dialog'
+import { localeNames, useI18n } from '@/lib/i18n'
 
 const NAV = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/sale', label: 'New Sale', icon: ShoppingCart },
-  { href: '/history', label: 'Sales History', icon: ReceiptText },
-  { href: '/stats', label: 'Shift Statistics', icon: ChartColumn },
-  { href: '/public', label: 'Public Dashboard', icon: Presentation },
-  { href: '/settings', label: 'Settings', icon: Settings },
-]
+  { href: '/', label: 'dashboard', icon: LayoutDashboard },
+  { href: '/sale', label: 'sale', icon: ShoppingCart },
+  { href: '/history', label: 'history', icon: ReceiptText },
+  { href: '/stats', label: 'stats', icon: ChartColumn },
+  { href: '/public', label: 'public', icon: Presentation },
+  { href: '/settings', label: 'settings', icon: Settings },
+] as const
 
 function isActive(pathname: string, href: string) {
   return href === '/' ? pathname === '/' : pathname.startsWith(href)
@@ -49,6 +53,7 @@ function Brand() {
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname()
+  const { t } = useI18n()
   return (
     <nav aria-label="Main" className="flex flex-col gap-1">
       {NAV.map(({ href, label, icon: Icon }) => {
@@ -67,7 +72,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
             )}
           >
             <Icon className={cn('size-4', active && 'text-sidebar-primary')} aria-hidden />
-            {label}
+            {t(label)}
           </Link>
         )
       })}
@@ -113,7 +118,9 @@ function Clock() {
 function Header({ onMenu }: { onMenu: () => void }) {
   const pathname = usePathname()
   const { state, error } = usePos()
-  const title = NAV.find((n) => isActive(pathname, n.href))?.label ?? 'Kassa'
+  const { locale, setLocale, t } = useI18n()
+  const { resolvedTheme, setTheme } = useTheme()
+  const title = t(NAV.find((n) => isActive(pathname, n.href))?.label ?? 'dashboard')
   const online = !error && !!state
 
   return (
@@ -128,6 +135,13 @@ function Header({ onMenu }: { onMenu: () => void }) {
         </div>
       </div>
       <div className="ml-auto flex items-center gap-3 md:gap-5">
+        <label className="sr-only" htmlFor="language-selector">{t('language')}</label>
+        <select id="language-selector" value={locale} onChange={(e) => setLocale(e.target.value as typeof locale)} className="h-9 rounded-lg border bg-card px-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={t('language')}>
+          {Object.entries(localeNames).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+        </select>
+        <Button variant="ghost" size="icon" onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} aria-label={`${t('theme')}: ${resolvedTheme === 'dark' ? t('light') : t('dark')}`} title={t('theme')}>
+          {resolvedTheme === 'dark' ? <Sun /> : <Moon />}
+        </Button>
         <span
           className={cn(
             'inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium',
@@ -135,10 +149,10 @@ function Header({ onMenu }: { onMenu: () => void }) {
           )}
         >
           <span className={cn('size-2 rounded-full', online ? 'bg-success' : 'bg-destructive')} aria-hidden />
-          {online ? 'Shift active' : error ? 'Offline' : 'Connecting'}
+          {online ? t('shiftActive') : error ? t('offline') : t('connecting')}
         </span>
         <div className="hidden flex-col items-end leading-tight sm:flex">
-          <span className="text-xs text-muted-foreground">Shift revenue</span>
+          <span className="text-xs text-muted-foreground">{t('shiftRevenue')}</span>
           <span className="text-sm font-semibold tabular-nums">{formatKZT(state?.revenue ?? 0)}</span>
         </div>
       </div>

@@ -3,9 +3,11 @@
 import { Banknote, Calculator, CircleX, Package, ReceiptText } from 'lucide-react'
 import { formatKZT, productIcon, shiftStats } from '@/lib/pos'
 import { ResetShiftButton, UndoLastButton } from '../shift-actions'
+import { useI18n } from '@/lib/i18n'
 import { Page, Panel, PanelHeader, StatCard, StateGate, StockBadge } from '../shared'
 
 export function StatsView() {
+  const { t } = useI18n()
   return (
     <Page>
       <StateGate>
@@ -25,16 +27,16 @@ export function StatsView() {
             <>
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
                 <div className="col-span-2 lg:col-span-1">
-                  <StatCard label="Total revenue" value={formatKZT(state.revenue)} icon={Banknote} tone="success" />
+                  <StatCard label={t('revenue')} value={formatKZT(state.revenue)} icon={Banknote} tone="success" />
                 </div>
-                <StatCard label="Completed sales" value={String(stats.completed)} icon={ReceiptText} />
-                <StatCard label="Cancelled sales" value={String(stats.cancelled)} icon={CircleX} tone="destructive" />
-                <StatCard label="Items sold" value={String(stats.itemsSold)} icon={Package} />
-                <StatCard label="Average receipt" value={formatKZT(stats.average)} icon={Calculator} />
+                <StatCard label={t('completedSales')} value={String(stats.completed)} icon={ReceiptText} />
+                <StatCard label={t('cancelledSales')} value={String(stats.cancelled)} icon={CircleX} tone="destructive" />
+                <StatCard label={t('itemsSold')} value={String(stats.itemsSold)} icon={Package} />
+                <StatCard label={t('averageReceipt')} value={formatKZT(stats.average)} icon={Calculator} />
               </div>
 
               <Panel className="overflow-hidden">
-                <PanelHeader title="By product" description="Sold this shift versus what remains on the desk" />
+                <PanelHeader title={t('byProduct')} description={t('soldVsStock')} />
                 <ul className="flex flex-col divide-y">
                   {state.products.map((p) => {
                     const Icon = productIcon(p.name)
@@ -74,7 +76,7 @@ export function StatsView() {
               </Panel>
 
               <Panel>
-                <PanelHeader title="Shift controls" description="Corrections and end-of-shift actions" />
+                <PanelHeader title={t('shiftControls')} />
                 <div className="flex flex-col gap-3 p-5 sm:flex-row sm:flex-wrap">
                   <UndoLastButton />
                   <ResetShiftButton />

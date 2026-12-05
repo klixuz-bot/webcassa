@@ -3,10 +3,12 @@
 import { Heart, Package, ReceiptText, Trophy } from 'lucide-react'
 import { formatKZT, shiftStats } from '@/lib/pos'
 import { Page, StatCard, StateGate } from '../shared'
+import { useI18n } from '@/lib/i18n'
 
 const GOAL = 50000
 
 export function PublicDashboardView() {
+  const { t } = useI18n()
   return <Page className="max-w-5xl">
     <StateGate>{(state) => {
       const stats = shiftStats(state.sales)
@@ -16,18 +18,18 @@ export function PublicDashboardView() {
       const progress = Math.min(100, Math.round((state.revenue / GOAL) * 100))
       return <div className="flex flex-col gap-6">
         <div className="rounded-2xl bg-primary p-7 text-primary-foreground shadow-lg">
-          <p className="text-sm font-medium text-primary-foreground/70">School Fair · Live fundraiser</p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight">Every purchase supports our school community</h2>
-          <div className="mt-6 flex items-end justify-between gap-4"><div><p className="text-4xl font-semibold">{formatKZT(state.revenue)}</p><p className="mt-1 text-sm text-primary-foreground/70">raised of {formatKZT(GOAL)} goal</p></div><span className="text-3xl font-semibold">{progress}%</span></div>
+          <p className="text-sm font-medium text-primary-foreground/70">{t('fundraiser')}</p>
+          <h2 className="mt-2 text-3xl font-semibold tracking-tight">{t('fundraiserText')}</h2>
+          <div className="mt-6 flex items-end justify-between gap-4"><div><p className="text-4xl font-semibold">{formatKZT(state.revenue)}</p><p className="mt-1 text-sm text-primary-foreground/70">{t('raisedOf')} {formatKZT(GOAL)}</p></div><span className="text-3xl font-semibold">{progress}%</span></div>
           <div className="mt-4 h-3 overflow-hidden rounded-full bg-primary-foreground/20"><div className="h-full rounded-full bg-primary-foreground transition-all" style={{ width: `${progress}%` }} /></div>
         </div>
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatCard label="Successful orders" value={String(stats.completed)} icon={ReceiptText} />
-          <StatCard label="Products sold" value={String(stats.itemsSold)} icon={Package} />
-          <StatCard label="Best seller" value={best?.[0] ?? '—'} hint={best ? `${best[1]} sold` : 'Waiting for first sale'} icon={Trophy} tone="success" />
-          <StatCard label="Inventory left" value={String(state.products.reduce((sum, p) => sum + p.stock, 0))} icon={Heart} />
+          <StatCard label={t('successfulOrders')} value={String(stats.completed)} icon={ReceiptText} />
+          <StatCard label={t('itemsSold')} value={String(stats.itemsSold)} icon={Package} />
+          <StatCard label={t('bestSeller')} value={best?.[0] ?? '—'} icon={Trophy} tone="success" />
+          <StatCard label={t('inventoryLeft')} value={String(state.products.reduce((sum, p) => sum + p.stock, 0))} icon={Heart} />
         </div>
-        <p className="text-center text-sm text-muted-foreground">Updates automatically whenever the cashier completes or cancels a sale.</p>
+        <p className="text-center text-sm text-muted-foreground">{t('updatesLive')}</p>
       </div>
     }}</StateGate>
   </Page>

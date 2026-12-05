@@ -7,8 +7,10 @@ import type { Sale } from '@/lib/api'
 import { formatKZT, itemCount } from '@/lib/pos'
 import { cn } from '@/lib/utils'
 import { usePos } from './pos-provider'
+import { useI18n } from '@/lib/i18n'
 
 export function SaleStatus({ cancelled }: { cancelled: boolean }) {
+  const { t } = useI18n()
   return (
     <span
       className={cn(
@@ -17,13 +19,14 @@ export function SaleStatus({ cancelled }: { cancelled: boolean }) {
       )}
     >
       <span className={cn('size-1.5 rounded-full', cancelled ? 'bg-destructive' : 'bg-success')} aria-hidden />
-      {cancelled ? 'Cancelled' : 'Completed'}
+      {cancelled ? t('cancelled') : t('completed')}
     </span>
   )
 }
 
 export function SalesTable({ sales, emptyHint }: { sales: Sale[]; emptyHint?: string }) {
   const { setOpenReceipt, cancelSale, pending } = usePos()
+  const { t } = useI18n()
 
   if (sales.length === 0) {
     return (
@@ -31,7 +34,7 @@ export function SalesTable({ sales, emptyHint }: { sales: Sale[]; emptyHint?: st
         <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
           <ReceiptText className="size-5" aria-hidden />
         </span>
-        <p className="font-medium">No receipts yet</p>
+        <p className="font-medium">{t('noReceipts')}</p>
         <p className="text-sm text-muted-foreground">{emptyHint ?? 'Completed sales will appear here.'}</p>
       </div>
     )
@@ -41,13 +44,13 @@ export function SalesTable({ sales, emptyHint }: { sales: Sale[]; emptyHint?: st
     <Table>
       <TableHeader>
         <TableRow className="hover:bg-transparent">
-          <TableHead className="pl-5">Receipt</TableHead>
-          <TableHead>Time</TableHead>
+          <TableHead className="pl-5">{t('receipt')}</TableHead>
+          <TableHead>{t('time')}</TableHead>
           <TableHead className="hidden sm:table-cell">Products</TableHead>
-          <TableHead className="text-right">Items</TableHead>
-          <TableHead className="text-right">Total</TableHead>
-          <TableHead className="pr-5 text-right">Status</TableHead>
-          <TableHead className="pr-5 text-right"><span className="sr-only">Actions</span></TableHead>
+          <TableHead className="text-right">{t('items')}</TableHead>
+          <TableHead className="text-right">{t('total')}</TableHead>
+          <TableHead className="pr-5 text-right">{t('status')}</TableHead>
+          <TableHead className="pr-5 text-right"><span className="sr-only">{t('actions')}</span></TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -91,7 +94,7 @@ export function SalesTable({ sales, emptyHint }: { sales: Sale[]; emptyHint?: st
                   }}
                   className="text-destructive hover:text-destructive"
                 >
-                  <XCircle aria-hidden /> Cancel
+                  <XCircle aria-hidden /> {t('cancel')}
                 </Button>
               )}
             </TableCell>

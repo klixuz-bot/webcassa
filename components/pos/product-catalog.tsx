@@ -6,6 +6,8 @@ import { formatKZT, productIcon } from '@/lib/pos'
 import { cn } from '@/lib/utils'
 import { usePos } from './pos-provider'
 import { Kbd, StockBadge } from './shared'
+import { useI18n } from '@/lib/i18n'
+import { ProductImage } from './product-image'
 
 function ProductCard({ product, hotkey }: { product: Product; hotkey?: number }) {
   const { cart, increment, decrement, activeProductId, setActiveProductId, shortage } = usePos()
@@ -34,14 +36,7 @@ function ProductCard({ product, hotkey }: { product: Product; hotkey?: number })
         className="flex flex-1 flex-col gap-4 p-4 text-left outline-none transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
       >
         <div className="flex items-start justify-between">
-          <span
-            className={cn(
-              'flex size-12 items-center justify-center rounded-lg',
-              out ? 'bg-muted text-muted-foreground' : 'bg-accent text-accent-foreground',
-            )}
-          >
-            <Icon className="size-6" aria-hidden />
-          </span>
+          <ProductImage src={product.image} alt={product.name} className="size-16 rounded-lg" />
           {hotkey !== undefined && hotkey <= 9 && <Kbd>{hotkey}</Kbd>}
         </div>
         <div className="flex flex-col gap-1">

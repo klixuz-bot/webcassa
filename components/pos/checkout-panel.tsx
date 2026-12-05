@@ -6,9 +6,12 @@ import { formatKZT } from '@/lib/pos'
 import { cn } from '@/lib/utils'
 import { usePos } from './pos-provider'
 import { Kbd } from './shared'
+import { useI18n } from '@/lib/i18n'
+import { ProductImage } from './product-image'
 
 function CompleteButton({ className }: { className?: string }) {
   const { completeSale, pending, cartCount } = usePos()
+  const { t } = useI18n()
   const busy = pending === 'confirm'
   return (
     <Button
@@ -17,7 +20,7 @@ function CompleteButton({ className }: { className?: string }) {
       className={cn('h-14 w-full gap-2 rounded-xl text-base font-semibold', className)}
     >
       {busy ? <LoaderCircle className="size-5 animate-spin" aria-hidden /> : null}
-      {busy ? 'Processing…' : 'Complete sale'}
+      {busy ? 'Processing…' : t('completeSale')}
       {!busy && (
         <kbd className="ml-1 rounded bg-primary-foreground/20 px-1.5 py-0.5 font-sans text-xs font-medium">Enter</kbd>
       )}
@@ -28,13 +31,14 @@ function CompleteButton({ className }: { className?: string }) {
 export function CheckoutPanel() {
   const { cartLines, cartTotal, cartCount, increment, decrement, remove, clearCart, shortage, state, undoLast, pending } =
     usePos()
+  const { t } = useI18n()
   const last = state?.last
 
   return (
     <aside aria-label="Current order" className="flex flex-col rounded-xl border bg-card shadow-xs lg:sticky lg:top-6">
       <div className="flex items-center justify-between border-b px-5 py-4">
         <div className="flex items-center gap-2">
-          <h2 className="font-semibold">Current order</h2>
+          <h2 className="font-semibold">{t('currentOrder')}</h2>
           {cartCount > 0 && (
             <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground tabular-nums">
               {cartCount}
@@ -43,7 +47,7 @@ export function CheckoutPanel() {
         </div>
         {cartLines.length > 0 && (
           <Button variant="ghost" size="sm" onClick={clearCart} className="text-muted-foreground">
-            <Trash2 aria-hidden /> Clear
+            <Trash2 aria-hidden /> {t('clear')}
           </Button>
         )}
       </div>
@@ -54,7 +58,7 @@ export function CheckoutPanel() {
             <ShoppingCart className="size-5" aria-hidden />
           </span>
           <div className="flex flex-col gap-1">
-            <p className="font-medium">Cart is empty</p>
+            <p className="font-medium">{t('cartEmpty')}</p>
             <p className="text-sm text-muted-foreground text-pretty">
               Tap a product or press its number key to add it.
             </p>
@@ -64,6 +68,7 @@ export function CheckoutPanel() {
         <ul className="flex flex-col divide-y">
           {cartLines.map(({ product, qty, subtotal }) => (
             <li key={product.id} className="flex items-center gap-3 px-5 py-3">
+              <ProductImage src={product.image} alt={product.name} className="size-10 shrink-0 rounded-md" />
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-medium">{product.name}</span>
                 <span className="text-xs text-muted-foreground tabular-nums">{formatKZT(product.price)} each</span>
@@ -116,10 +121,10 @@ export function CheckoutPanel() {
 
       <div className="flex flex-col gap-4 p-5">
         <div className="flex flex-col gap-1 rounded-xl bg-foreground px-5 py-4 text-background">
-          <span className="text-xs font-medium uppercase tracking-wider text-background/60">Total to pay</span>
+          <span className="text-xs font-medium uppercase tracking-wider text-background/60">{t('total')}</span>
           <span className="text-4xl font-semibold tracking-tight tabular-nums">{formatKZT(cartTotal)}</span>
           <span className="text-xs text-background/60 tabular-nums">
-            {cartCount} {cartCount === 1 ? 'item' : 'items'}
+            {cartCount} {t('items')}
           </span>
         </div>
         <CompleteButton />

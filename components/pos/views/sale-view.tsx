@@ -6,8 +6,10 @@ import { KeyboardShortcuts } from '../keyboard-shortcuts'
 import { ProductCatalog } from '../product-catalog'
 import { ShoppingAssistant } from '../shopping-assistant'
 import { Page, StateGate } from '../shared'
+import { useI18n } from '@/lib/i18n'
 
 export function SaleView() {
+  const { t } = useI18n()
   return (
     <Page className="pb-28 lg:pb-8">
       <StateGate
@@ -27,9 +29,9 @@ export function SaleView() {
             <section aria-labelledby="catalog-heading" className="flex flex-col gap-4">
               <div className="flex items-baseline justify-between">
                 <h2 id="catalog-heading" className="text-base font-semibold">
-                  Products
+                  {t('products')}
                 </h2>
-                <span className="text-sm text-muted-foreground">{state.products.length} available</span>
+                <span className="text-sm text-muted-foreground">{state.products.length} {t('available')}</span>
               </div>
               <ProductCatalog products={state.products} />
               <ShoppingAssistant />

@@ -7,8 +7,10 @@ import { formatKZT, productIcon, shiftStats } from '@/lib/pos'
 import { cn } from '@/lib/utils'
 import { SalesTable } from '../sales-table'
 import { Page, Panel, PanelHeader, StatCard, StateGate, StockBadge } from '../shared'
+import { useI18n } from '@/lib/i18n'
 
 export function DashboardView() {
+  const { t } = useI18n()
   return (
     <Page>
       <StateGate>
@@ -19,27 +21,27 @@ export function DashboardView() {
             <>
               <div className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between md:p-6">
                 <div className="flex flex-col gap-1">
-                  <h2 className="text-xl font-semibold tracking-tight text-balance">Ready for the next customer</h2>
+                  <h2 className="text-xl font-semibold tracking-tight text-balance">{t('ready')}</h2>
                   <p className="text-sm text-muted-foreground">
                     {state.products.reduce((a, p) => a + p.stock, 0)} items on the desk across {state.products.length}{' '}
                     products.
                   </p>
                 </div>
                 <Link href="/sale" className={cn(buttonVariants(), 'h-12 gap-2 rounded-xl px-5 text-base font-semibold')}>
-                  <ShoppingCart aria-hidden /> Start new sale <ArrowRight aria-hidden />
+                  <ShoppingCart aria-hidden /> {t('startSale')} <ArrowRight aria-hidden />
                 </Link>
               </div>
 
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                <StatCard label="Revenue" value={formatKZT(state.revenue)} hint="Completed sales only" icon={Banknote} tone="success" />
-                <StatCard label="Completed" value={String(stats.completed)} hint="Receipts this shift" icon={ReceiptText} />
-                <StatCard label="Items sold" value={String(stats.itemsSold)} hint="Excluding cancellations" icon={Package} />
-                <StatCard label="Cancelled" value={String(stats.cancelled)} hint="Undone receipts" icon={CircleX} tone="destructive" />
+                <StatCard label={t('revenue')} value={formatKZT(state.revenue)} icon={Banknote} tone="success" />
+                <StatCard label={t('completedSales')} value={String(stats.completed)} icon={ReceiptText} />
+                <StatCard label={t('itemsSold')} value={String(stats.itemsSold)} icon={Package} />
+                <StatCard label={t('cancelledSales')} value={String(stats.cancelled)} icon={CircleX} tone="destructive" />
               </div>
 
               <div className="grid gap-6 lg:grid-cols-5">
                 <Panel className="lg:col-span-2">
-                  <PanelHeader title="Stock on the desk" description="Live from the cashier server" />
+                  <PanelHeader title={t('stockOnDesk')} />
                   <ul className="flex flex-col divide-y">
                     {state.products.map((p) => {
                       const Icon = productIcon(p.name)
@@ -60,10 +62,10 @@ export function DashboardView() {
                 </Panel>
                 <Panel className="overflow-hidden lg:col-span-3">
                   <PanelHeader
-                    title="Recent receipts"
+                    title={t('recentReceipts')}
                     action={
                       <Link href="/history" className="text-sm font-medium text-accent-foreground hover:underline">
-                        View all
+                        {t('viewAll')}
                       </Link>
                     }
                   />
