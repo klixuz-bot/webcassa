@@ -28,6 +28,12 @@ const nextConfig = {
         source: '/api/:path*',
         destination: `${DJANGO_API_URL}/api/:path*`,
       },
+      // Product uploads come from Django's MEDIA_ROOT. Proxy them through the
+      // current frontend origin so localhost and LAN visitors use the same URL.
+      {
+        source: '/media/:path*',
+        destination: `${DJANGO_API_URL}/media/:path*`,
+      },
     ];
   },
 };
