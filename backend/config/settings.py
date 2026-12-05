@@ -12,7 +12,7 @@ def _env_list(name, default=""):
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-key-change-me")
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 # Local LAN preview: set LAN_HOST if your laptop's Wi-Fi IP changes.
-LAN_HOST = os.environ.get("LAN_HOST", "10.10.50.169")
+LAN_HOST = os.environ.get("LAN_HOST", "10.10.56.237")
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
